@@ -21,7 +21,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const rawToken = localStorage.getItem('token');
   if (rawToken) {
     const cleanToken = rawToken.replace(/['"]+/g, '').trim();
-    console.log('[Interceptor] Clean Token:', cleanToken);
     authReq = authReq.clone({
       setHeaders: {
         'Authorization': `Bearer ${cleanToken}`,
