@@ -37,7 +37,7 @@ export class AuthService {
           this.isLoggedIn.set(true);
           
           // Navigate to /admin/overview after successful login
-          this.router.navigate(['/admin/overview']);
+          this.router.navigate(['/overview-dashboard']);
         } else {
           console.error('Login successful but no token found in response:', response);
           throw new Error('Token not found in response');
