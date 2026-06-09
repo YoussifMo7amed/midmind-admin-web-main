@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 
 @Component({
@@ -15,8 +16,11 @@ export class Login implements OnInit {
   private authService = inject(AuthService);
 
   ngOnInit() {
-    this.authService.isLoggedIn.set(false);
-    localStorage.removeItem('token');
+    if (this.authService.hasToken()) {
+      this.authService.isLoggedIn.set(true);
+      const router = inject(Router);
+      router.navigate(['/overview-dashboard']);
+    }
   }
 
   loginForm = this.fb.group({
