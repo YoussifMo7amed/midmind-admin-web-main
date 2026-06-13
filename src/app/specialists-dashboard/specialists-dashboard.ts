@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { SpecialtyService } from '../core/services/specialty.service';
 import { Specialty } from '../core/models/specialty.model';
+import { DoctorService } from '../core/services/doctor.service';
 
 @Component({
   selector: 'app-specialists-dashboard',
@@ -14,7 +15,10 @@ import { Specialty } from '../core/models/specialty.model';
 })
 export class SpecialistsDashboard implements OnInit {
   public specialtyService = inject(SpecialtyService);
+  public doctorService = inject(DoctorService);
   private fb = inject(FormBuilder);
+
+  activeTab = signal<'specialties' | 'pending_doctors'>('specialties');
 
   showForm = signal(false);
   isEditing = signal(false);
@@ -30,6 +34,32 @@ export class SpecialistsDashboard implements OnInit {
 
   ngOnInit() {
     this.loadSpecialties();
+    this.loadPendingDoctors();
+  }
+
+  setTab(tab: 'specialties' | 'pending_doctors') {
+    this.activeTab.set(tab);
+    if (tab === 'pending_doctors') {
+      this.loadPendingDoctors();
+    } else {
+      this.loadSpecialties();
+    }
+  }
+
+  loadPendingDoctors() {
+    this.doctorService.getPendingDoctors().subscribe();
+  }
+
+  approveDoctor(id: string) {
+    if (confirm('Approve this doctor to appear in patient searches?')) {
+      this.doctorService.approveDoctor(id).subscribe();
+    }
+  }
+
+  rejectDoctor(id: string) {
+    if (confirm('Reject and permanently remove this doctor application?')) {
+      this.doctorService.rejectDoctor(id).subscribe();
+    }
   }
 
   loadSpecialties() {
